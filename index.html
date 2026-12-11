@@ -69,7 +69,8 @@ button{font:inherit;cursor:pointer}
 
 /* Lecteur */
 .player{position:relative;margin-top:16px;aspect-ratio:16/9;border-radius:var(--r-inner);overflow:hidden;background:#E4E7EC url("assets/img/vsl-poster.jpg") center/cover no-repeat;isolation:isolate}
-.player video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent}
+.player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent;border:0}
+.player.is-vimeo{background:#000}
 .player.has-sound video{object-fit:contain;background:#000}
 .ui{position:absolute;inset:0;border:0;padding:0;background:transparent;display:block;width:100%;color:#fff;-webkit-tap-highlight-color:transparent}
 .ui::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.62) 100%);pointer-events:none}
@@ -345,7 +346,7 @@ button{font:inherit;cursor:pointer}
           <span class="big-play" aria-hidden="true"><svg><use href="#play"/></svg></span>
           <span class="sound-chip" aria-hidden="true"><svg><use href="#sound"/></svg>Appuyez pour écouter</span>
           <span class="track" aria-hidden="true"><b id="bar"></b></span>
-          <span class="dur" aria-hidden="true">4:52</span>
+          <span class="dur js-dur" aria-hidden="true">4:52</span>
         </button>
         <div class="endcard" role="group" aria-label="Fin de la vidéo">
           <p>Prochaine étape : 30 minutes avec un expert pour l'appliquer chez vous.</p>
@@ -356,7 +357,7 @@ button{font:inherit;cursor:pointer}
 
       <div class="cta-zone">
         <button class="btn pulse" id="hero-cta" type="button" data-cta="hero"><span class="ring" aria-hidden="true"></span><svg aria-hidden="true"><use href="#play"/></svg><span id="hero-cta-label">Regarder la vidéo</span></button>
-        <p class="micro"><span><svg><use href="#check"/></svg>4 min 52</span><span><svg><use href="#check"/></svg>Sans inscription</span><span><svg><use href="#check"/></svg>Gratuit</span></p>
+        <p class="micro"><span><svg><use href="#check"/></svg><span class="js-dur-long">4 min 52</span></span><span><svg><use href="#check"/></svg>Sans inscription</span><span><svg><use href="#check"/></svg>Gratuit</span></p>
       </div>
 
       <div class="gains">
@@ -563,7 +564,7 @@ button{font:inherit;cursor:pointer}
 </footer>
 
 <div class="sticky" id="sticky" aria-hidden="true">
-  <button class="btn" type="button" id="sticky-btn" tabindex="-1" data-cta="sticky"><svg aria-hidden="true"><use href="#play"/></svg><span>Regarder la vidéo · 4:52</span></button>
+  <button class="btn" type="button" id="sticky-btn" tabindex="-1" data-cta="sticky"><svg aria-hidden="true"><use href="#play"/></svg><span>Regarder la vidéo · <span class="js-dur">4:52</span></span></button>
 </div>
 
 <script>
@@ -592,34 +593,103 @@ button{font:inherit;cursor:pointer}
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var saveData=navigator.connection && navigator.connection.saveData;
 
-  // Vidéo hébergée ailleurs (Bunny…) si config.js le précise
+  // Vidéo hébergée ailleurs si config.js le précise : lien Vimeo, ou lien direct Bunny (.m3u8 / .mp4)
   var VIDEO_URL=(CFG.videoUrl||"").trim(), POSTER=(CFG.videoPoster||"").trim();
+  var VIMEO=VIDEO_URL.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
   if(POSTER){ v.poster=POSTER; player.style.backgroundImage='url("'+POSTER.replace(/"/g,'%22')+'")'; }
-  if(VIDEO_URL){
-    var srcEl=v.querySelector('source'); if(srcEl) srcEl.remove();
-    if(/\.m3u8(\?|$)/i.test(VIDEO_URL) && !v.canPlayType('application/vnd.apple.mpegurl')){
-      var hs=d.createElement('script'); hs.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
-      hs.onload=function(){ if(window.Hls && window.Hls.isSupported()){ var h=new window.Hls({capLevelToPlayerSize:true}); h.loadSource(VIDEO_URL); h.attachMedia(v); h.on(window.Hls.Events.MANIFEST_PARSED,function(){ if(state==='idle') startPreview(); else if(state==='sound') v.play().catch(function(){}); }); } };
-      d.head.appendChild(hs);
-    } else { v.src=VIDEO_URL; }
-    v.load();
+
+  // Durée affichée (mise à jour avec la vraie durée de la vidéo)
+  function setDur(sec){
+    if(!sec || !isFinite(sec)) return;
+    sec=Math.round(sec); var m=Math.floor(sec/60), r=sec%60, rr=(r<10?'0':'')+r;
+    d.querySelectorAll('.js-dur').forEach(function(e){ e.textContent=m+':'+rr; });
+    d.querySelectorAll('.js-dur-long').forEach(function(e){ e.textContent=m+' min '+rr; });
+    ui.setAttribute('aria-label','Regarder la vidéo avec le son ('+m+' min '+rr+')');
+  }
+
+  function onProgress(pct){
+    if(state==='preview') bar.style.width=Math.max(2,pct*100)+'%';
+    if(state==='sound'){
+      [25,50,75].forEach(function(m){ if(pct*100>=m && !marks[m]){ marks[m]=1; track('vsl_'+m); } });
+    }
+  }
+  function onEnded(){
+    if(state==='sound'){ if(!marks.c){marks.c=1;track('vsl_complete');} P.end(); player.classList.add('is-ended'); if(d.fullscreenElement) d.exitFullscreen(); }
+    else { P.restart(); }
+  }
+  function onPreviewPlaying(){ if(state==='idle'){state='preview';player.classList.add('is-preview');} }
+
+  var P; // lecteur : même interface pour la vidéo du dossier, Bunny ou Vimeo
+  if(VIMEO){
+    /* ----- Vimeo ----- */
+    var auto=!(reduce||saveData);
+    var fr=d.createElement('iframe');
+    fr.src='https://player.vimeo.com/video/'+VIMEO[1]+'?autopause=0&autoplay='+(auto?1:0)+'&muted=1&loop=1&playsinline=1&title=0&byline=0&portrait=0&dnt=1';
+    fr.allow='autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share';
+    fr.referrerPolicy='strict-origin-when-cross-origin';
+    fr.setAttribute('allowfullscreen','');
+    fr.title='IA et Dirigeants PME/PMI/ETI';
+    v.replaceWith(fr); player.classList.add('is-vimeo');
+    var vp=null, queue=[];
+    function vcall(fn){ vp ? fn(vp) : queue.push(fn); }
+    var vs=d.createElement('script'); vs.src='https://player.vimeo.com/api/player.js';
+    vs.onload=function(){
+      vp=new window.Vimeo.Player(fr);
+      vp.on('play',onPreviewPlaying);
+      vp.on('timeupdate',function(e){ if(e && e.duration) onProgress(e.percent); });
+      vp.on('ended',onEnded);
+      vp.getPaused().then(function(paused){ if(!paused) onPreviewPlaying(); }).catch(function(){});
+      vp.getDuration().then(setDur).catch(function(){});
+      Promise.all([vp.getVideoWidth(),vp.getVideoHeight()]).then(function(wh){ if(wh[0]&&wh[1]) player.style.aspectRatio=wh[0]+'/'+wh[1]; }).catch(function(){});
+      queue.splice(0).forEach(function(fn){ fn(vp); });
+    };
+    d.head.appendChild(vs);
+    P={
+      preview:function(){},
+      watch:function(fromStart){ vcall(function(p){ p.setLoop(false).catch(function(){}); (fromStart?p.setCurrentTime(0):Promise.resolve()).catch(function(){}).then(function(){ return p.setMuted(false); }).then(function(){ return p.setVolume(1); }).catch(function(){}); p.play().catch(function(){}); }); },
+      replay:function(){ vcall(function(p){ p.setCurrentTime(0).catch(function(){}); p.play().catch(function(){}); }); },
+      restart:function(){ vcall(function(p){ p.setCurrentTime(0).catch(function(){}); p.play().catch(function(){}); }); },
+      end:function(){}
+    };
+  } else {
+    /* ----- Vidéo HTML (dossier assets ou lien direct Bunny) ----- */
+    if(VIDEO_URL){
+      var srcEl=v.querySelector('source'); if(srcEl) srcEl.remove();
+      if(/\.m3u8(\?|$)/i.test(VIDEO_URL) && !v.canPlayType('application/vnd.apple.mpegurl')){
+        var hs=d.createElement('script'); hs.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+        hs.onload=function(){ if(window.Hls && window.Hls.isSupported()){ var h=new window.Hls({capLevelToPlayerSize:true}); h.loadSource(VIDEO_URL); h.attachMedia(v); h.on(window.Hls.Events.MANIFEST_PARSED,function(){ if(state==='idle') P.preview(); else if(state==='sound') v.play().catch(function(){}); }); } };
+        d.head.appendChild(hs);
+      } else { v.src=VIDEO_URL; }
+      v.load();
+    }
+    v.addEventListener('loadedmetadata',function(){ setDur(v.duration); });
+    v.addEventListener('timeupdate',function(){ if(v.duration) onProgress(v.currentTime/v.duration); });
+    v.addEventListener('ended',onEnded);
+    P={
+      preview:function(){
+        if(reduce || saveData) return;
+        v.muted=true; v.setAttribute('muted','');
+        var p=v.play(); if(p&&p.then) p.then(onPreviewPlaying).catch(function(){});
+      },
+      watch:function(fromStart){
+        if(fromStart){ try{ v.currentTime=0; }catch(e){} }
+        v.muted=false; v.removeAttribute('muted'); v.controls=true; v.volume=1;
+        v.play().catch(function(){});
+      },
+      replay:function(){ v.controls=true; v.currentTime=0; v.play(); },
+      restart:function(){ v.currentTime=0; v.play().catch(function(){}); },
+      end:function(){ v.controls=false; }
+    };
   }
 
   // Aperçu muet, comme dans la pub : la vidéo tourne sans le son jusqu'au clic.
-  function startPreview(){
-    if(reduce || saveData) return;
-    v.muted=true; v.setAttribute('muted','');
-    var p=v.play(); if(p&&p.then) p.then(function(){ if(state==='idle'){state='preview';player.classList.add('is-preview');} }).catch(function(){});
-  }
-  startPreview();
+  P.preview();
 
   function watch(src){
     var fromPreview = state!=='sound';
     player.classList.remove('is-preview','is-ended');
     player.classList.add('has-sound');
-    if(fromPreview){ try{ v.currentTime=0; }catch(e){} }
-    v.muted=false; v.removeAttribute('muted'); v.controls=true; v.volume=1;
-    v.play().catch(function(){});
+    P.watch(fromPreview);
     if(state!=='sound'){ state='sound'; track('vsl_start',{cta_location:src}); }
     // Le gros bouton devient l'étape suivante
     heroBtn.classList.remove('pulse');
@@ -640,20 +710,7 @@ button{font:inherit;cursor:pointer}
   ui.addEventListener('click',function(){ watch('player'); });
   heroBtn.addEventListener('click',function(){ heroBtn.dataset.mode==='rdv' ? goRdv('hero') : watch('hero'); });
   d.querySelectorAll('.js-watch').forEach(function(b){ b.addEventListener('click',function(){ watch(b.dataset.cta); }); });
-  d.getElementById('replay').addEventListener('click',function(){ player.classList.remove('is-ended'); v.currentTime=0; v.play(); });
-
-  v.addEventListener('timeupdate',function(){
-    if(!v.duration) return;
-    var pct=v.currentTime/v.duration;
-    if(state==='preview') bar.style.width=Math.max(2,pct*100)+'%';
-    if(state==='sound'){
-      [25,50,75].forEach(function(m){ if(pct*100>=m && !marks[m]){ marks[m]=1; track('vsl_'+m); } });
-    }
-  });
-  v.addEventListener('ended',function(){
-    if(state==='sound'){ if(!marks.c){marks.c=1;track('vsl_complete');} v.controls=false; player.classList.add('is-ended'); if(d.fullscreenElement) d.exitFullscreen(); }
-    else { v.currentTime=0; v.play().catch(function(){}); }
-  });
+  d.getElementById('replay').addEventListener('click',function(){ player.classList.remove('is-ended'); P.replay(); });
 
   /* ---------- Clics vers le rendez-vous ---------- */
   d.querySelectorAll('a[href="#rdv"]').forEach(function(a){

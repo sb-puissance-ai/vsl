@@ -11,9 +11,9 @@ window.PUISSANCE_CONFIG = {
   // Lien de l'agenda iClosed (page de réservation). Vide = emplacement provisoire affiché.
   bookingUrl: "",
 
-  // Lien DIRECT de la VSL hébergée (Bunny : lien .m3u8 ou .mp4).
+  // VSL : lien Vimeo (ex. "https://vimeo.com/1254508540") ou lien DIRECT Bunny (.m3u8 ou .mp4).
   // Vide = la vidéo du dossier assets/video/vsl-salah.mp4.
-  videoUrl: "",
+  videoUrl: "https://vimeo.com/1254508540",
 
   // Image affichée avant la lecture de la VSL. Vide = assets/img/vsl-poster.jpg.
   videoPoster: "",
