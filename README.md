@@ -38,7 +38,7 @@ Coller chaque valeur entre les guillemets. Une ligne vide laisse la page fonctio
 | Clé | Contenu | Si vide |
 |---|---|---|
 | `bookingUrl` | Lien de l'agenda iClosed | Emplacement provisoire affiché |
-| `videoUrl` | Lien **direct** de la VSL (Bunny `.m3u8` ou `.mp4`) | `assets/video/vsl-salah.mp4` |
+| `videoUrl` | Lien Vimeo de la VSL (actuel : `https://vimeo.com/1254508540`) ou lien **direct** Bunny (`.m3u8` / `.mp4`) | `assets/video/vsl-salah.mp4` |
 | `videoPoster` | Image avant lecture | `assets/img/vsl-poster.jpg` |
 | `thanksVideoUrl` | Vidéo sur la page merci (YouTube, Vimeo, Bunny, `.mp4`) | Pas de bloc vidéo |
 | `metaPixel` | Identifiant du pixel Meta | Pas de pixel |
@@ -62,7 +62,7 @@ Le serveur Python ne gère pas l'avance rapide dans la vidéo ; Vercel, si.
 
 ## Mise en ligne
 
-Vercel : importer ce dépôt, preset **Other**, Build Command et Output Directory vides. Chaque push sur `main` redéploie le site. Détail dans [MISE-EN-LIGNE.md](MISE-EN-LIGNE.md).
+Le dépôt est relié au projet Vercel **`pme`** (équipe Puissance AI) : chaque push sur `main` redéploie le site en production. Les URL `*.vercel.app` sont protégées par Vercel Authentication ; seul un domaine personnalisé sera public. Détail de la procédure dans [MISE-EN-LIGNE.md](MISE-EN-LIGNE.md).
 
 ## À faire avant le lancement
 
