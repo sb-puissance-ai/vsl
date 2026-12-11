@@ -1,2 +1,20 @@
+# Système
 .DS_Store
+Thumbs.db
+Icon?
+
+# Archives
 *.zip
+
+# Secrets et variables locales
+.env
+.env.*
+
+# Vercel / Netlify (dossiers locaux de la CLI)
+.vercel
+.netlify
+
+# Éditeurs
+.vscode/
+.idea/
+*.swp
