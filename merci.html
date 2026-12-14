@@ -12,15 +12,14 @@
 <link rel="preload" href="assets/fonts/DMSans.ttf" as="font" type="font/ttf" crossorigin>
 <!-- Réglages (vidéo, pixel, Clarity) : tout se règle dans config.js -->
 <script src="config.js"></script>
-<script src="assets/js/tracking.js"></script>
 <script>
-  /* Conversion pour Meta : la personne arrive ici après avoir réservé sur iClosed. */
-  (function(){
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({event:'booking_confirmed'});
-    if (typeof window.fbq === 'function') window.fbq('track', 'Schedule');
-  })();
+  /* Conversion pour Meta : la personne arrive ici après avoir réservé sur iClosed.
+     Envoyée par tracking.js, seulement si la publicité est acceptée dans le bandeau cookies. */
+  window.PAI_CONVERSION = 'Schedule';
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({event:'booking_confirmed'});
 </script>
+<script src="assets/js/tracking.js?v=2"></script>
 <style>
 @font-face{font-family:"DM Sans";src:url("assets/fonts/DMSans.ttf") format("truetype");font-weight:100 1000;font-display:swap}
 @font-face{font-family:"ArchivoLogo";src:url("assets/fonts/Archivo.ttf") format("truetype");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
@@ -171,7 +170,7 @@ h1 .l{display:block}
     <span class="logo" aria-label="Puissance AI"><svg aria-hidden="true" viewBox="0 0 114.96 12.01"><use href="#pai-logo"/></svg></span>
     <p>Cabinet de formation et de conseil en IA pour les PME, PMI et ETI · Puissance AI Academy certifiée Qualiopi</p>
     <p>5 rue Jean Montavont, 68200 Mulhouse · <a href="tel:+33367260088">03 67 26 00 88</a> · <a href="mailto:contact@puissance.ai">contact@puissance.ai</a></p>
-    <p><a href="https://www.puissance.ai/mentions-legales" target="_blank" rel="noopener">Mentions légales</a> · <a href="https://www.puissance.ai/confidentialite" target="_blank" rel="noopener">Confidentialité</a> · <a href="https://www.puissance.ai/contact" target="_blank" rel="noopener">Contact</a> · © 2026 Puissance AI</p>
+    <p><a href="https://www.puissance.ai/mentions-legales" target="_blank" rel="noopener">Mentions légales</a> · <a href="https://www.puissance.ai/confidentialite" target="_blank" rel="noopener">Confidentialité</a> · <a href="https://www.puissance.ai/contact" target="_blank" rel="noopener">Contact</a> · <button type="button" class="ck-g" data-cookies>Gérer les cookies</button> · © 2026 Puissance AI</p>
   </div>
 </footer>
 

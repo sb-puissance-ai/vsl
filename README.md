@@ -23,7 +23,7 @@ Les deux pages sont en `noindex` (pages de campagne).
 ├── assets/
 │   ├── fonts/            # Archivo, DM Sans
 │   ├── img/              # logos clients, photo, poster de la VSL, favicon
-│   ├── js/tracking.js    # charge pixel Meta et Clarity si renseignés (ne pas modifier)
+│   ├── js/tracking.js    # bandeau cookies ; charge pixel Meta et Clarity après accord (ne pas modifier)
 │   └── video/vsl-salah.mp4   # VSL provisoire (720p, 4:52, 14 Mo)
 ├── vercel.json           # URL sans .html + cache (Vercel)
 ├── netlify.toml          # équivalent pour Netlify
@@ -68,8 +68,10 @@ Le dépôt est relié au projet Vercel **`pme`** (équipe Puissance AI) : chaque
 
 - [ ] `bookingUrl` renseigné, et redirection iClosed après réservation vers `https://<domaine>/merci`
 - [x] `videoUrl` : VSL finale hébergée sur Wistia
-- [ ] `metaPixel` et `clarity` renseignés
-- [ ] Bandeau cookies (obligatoire CNIL) **avant** d'activer le pixel Meta et Clarity
+- [x] `clarity` renseigné
+- [ ] `metaPixel` renseigné
+- [x] Bandeau cookies (CNIL) : rien ne se charge avant accord, choix gardé 6 mois, lien « Gérer les cookies » en pied de page
+- [ ] Politique de confidentialité complétée : Clarity, Meta, Wistia, iClosed
 - [ ] `og:image` en URL absolue dans `index.html` une fois le domaine connu
 - [ ] Éviter le double comptage si iClosed envoie lui-même l'événement au pixel Meta
 - [ ] Domaine branché sur Vercel
