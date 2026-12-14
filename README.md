@@ -49,6 +49,7 @@ Modifier `config.js` directement sur github.com suffit : une fois le dépôt rel
 ## Suivi
 
 - **Landing :** `PageView`, puis `vsl_start`, `vsl_25`, `vsl_50`, `vsl_75`, `vsl_complete`, `cta_click` (dans `dataLayer` et en `trackCustom` Meta).
+- **Cache :** sur pme.puissance.ai, les navigateurs gardent `config.js` 4 h. Après chaque modification, augmenter le numéro dans `config.js?v=3` (`index.html` et `merci.html`). Même règle pour `tracking.js?v=2`.
 - **Page merci :** événement Meta standard **`Schedule`** (conversion à utiliser dans les campagnes) et `booking_confirmed` dans `dataLayer`.
 
 ## Aperçu en local
@@ -66,13 +67,13 @@ Le dépôt est relié au projet Vercel **`pme`** (équipe Puissance AI) : chaque
 
 ## À faire avant le lancement
 
-- [ ] `bookingUrl` renseigné, et redirection iClosed après réservation vers `https://<domaine>/merci`
+- [ ] `bookingUrl` renseigné, et redirection iClosed après réservation vers `https://pme.puissance.ai/merci`
 - [x] `videoUrl` : VSL finale hébergée sur Wistia
 - [x] `clarity` renseigné
-- [ ] `metaPixel` renseigné
+- [x] `metaPixel` renseigné
 - [x] Bandeau cookies (CNIL) : rien ne se charge avant accord, choix gardé 6 mois, lien « Gérer les cookies » en pied de page
 - [ ] Politique de confidentialité complétée : Clarity, Meta, Wistia, iClosed
-- [ ] `og:image` en URL absolue dans `index.html` une fois le domaine connu
+- [x] `og:image` en URL absolue (https://pme.puissance.ai)
 - [ ] Éviter le double comptage si iClosed envoie lui-même l'événement au pixel Meta
 - [ ] Domaine branché sur Vercel
 

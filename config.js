@@ -24,7 +24,7 @@ window.PUISSANCE_CONFIG = {
   thanksVideoUrl: "",
 
   // Identifiant du pixel Meta (une suite de chiffres, ex. "123456789012345").
-  metaPixel: "",
+  metaPixel: "834295075371267",
 
   // Identifiant du projet Microsoft Clarity (ex. "abcd1234ef").
   clarity: "zso6ww2j3z"

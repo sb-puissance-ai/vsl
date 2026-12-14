@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/DMSans.ttf" as="font" type="font/ttf" crossorigin>
 <!-- Réglages (vidéo, pixel, Clarity) : tout se règle dans config.js -->
-<script src="config.js"></script>
+<script src="config.js?v=3"></script>
 <script>
   /* Conversion pour Meta : la personne arrive ici après avoir réservé sur iClosed.
      Envoyée par tracking.js, seulement si la publicité est acceptée dans le bandeau cookies. */
@@ -80,6 +80,12 @@ h1 .l{display:block}
 .next b{display:block;font-size:17px;letter-spacing:-.01em;line-height:1.3}
 .next span.t{display:block;font-size:15px;color:var(--muted);line-height:1.45;margin-top:2px}
 
+/* Pendant le diagnostic */
+.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.plan li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.plan li>svg{width:30px;height:30px;padding:7px;border-radius:50%;background:var(--hue);color:var(--blue)}
+.plan li b{display:block;font-weight:700;line-height:1.3}
+
 /* Avec qui */
 .who{margin-top:24px;display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;background:var(--bg);border-radius:var(--r-inner);padding:14px}
 .who img{width:72px;height:72px;border-radius:16px;object-fit:cover;object-position:50% 25%}
@@ -138,7 +144,7 @@ h1 .l{display:block}
       <div class="done" aria-hidden="true"><svg><use href="#tick"/></svg></div>
       <p class="kicker">Réservation confirmée</p>
       <h1 id="titre"><span class="l">C'est réservé !</span> <span class="l blue">À très vite.</span></h1>
-      <p class="sub">Votre <b>diagnostic IA offert de 30 minutes</b> est bien enregistré.</p>
+      <p class="sub">Votre <b>diagnostic IA offert de 30 minutes</b> est bien enregistré. On fait le point sur votre entreprise, en visio.</p>
 
       <div class="tvideo" id="tvideo">
         <p class="lbl">Un mot de Salah-Eddine avant notre échange</p>
@@ -149,14 +155,23 @@ h1 .l{display:block}
         <h2>Les prochaines étapes</h2>
         <ol>
           <li><span class="n">1</span><span><b>Regardez vos e-mails</b><span class="t">Vous avez reçu la confirmation et le lien de la visio. Rien reçu ? Vérifiez vos spams et l'onglet Promotions.</span></span></li>
-          <li><span class="n">2</span><span><b>Bloquez le créneau dans votre agenda</b><span class="t">30 minutes en visio, au moment que vous avez choisi.</span></span></li>
-          <li><span class="n">3</span><span><b>Notez 2 ou 3 tâches qui vous prennent le plus de temps</b><span class="t">Les vôtres ou celles de vos équipes. On partira de là pour trouver où l'IA vous fait gagner du temps.</span></span></li>
+          <li><span class="n">2</span><span><b>Bloquez le créneau dans votre agenda</b><span class="t">Prévoyez 30 minutes au calme, de préférence sur ordinateur. Le jour J, cliquez sur le lien de la visio.</span></span></li>
+          <li><span class="n">3</span><span><b>Préparez deux choses</b><span class="t">2 ou 3 tâches qui vous prennent trop de temps, à vous ou à vos équipes. Et votre effectif et chiffre d'affaires, pour vérifier votre éligibilité Bpifrance.</span></span></li>
         </ol>
+      </div>
+
+      <div class="next plan">
+        <h2>Pendant votre diagnostic IA</h2>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg><span><b>Où l'IA peut vous faire gagner du temps</b><span class="t">Et si elle ne peut rien pour vous, on vous le dit.</span></span></li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg><span><b>Vos premières actions rentables</b><span class="t">Deux ou trois actions qui rapportent vite, à lancer avec ou sans nous.</span></span></li>
+          <li><svg aria-hidden="true"><use href="#tick"/></svg><span><b>Votre éligibilité au financement Bpifrance</b><span class="t">Jusqu'à 40 % de votre feuille de route IA pris en charge.</span></span></li>
+        </ul>
       </div>
 
       <div class="who">
         <img src="assets/img/salah.jpg" alt="Salah-Eddine Benzakour" width="72" height="72">
-        <div><b>Avec Salah-Eddine Benzakour ou un expert de son équipe</b><span>Gratuit et sans engagement. Vous repartez avec vos premières actions concrètes.</span></div>
+        <div><b>Avec Salah-Eddine Benzakour ou un expert de son équipe</b><span>Gratuit et sans engagement.</span></div>
       </div>
 
       <p class="help">Un empêchement ? Utilisez le lien dans l'e-mail de confirmation ou écrivez-nous à <a href="mailto:contact@puissance.ai">contact@puissance.ai</a></p>
