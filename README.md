@@ -38,7 +38,7 @@ Coller chaque valeur entre les guillemets. Une ligne vide laisse la page fonctio
 | Clé | Contenu | Si vide |
 |---|---|---|
 | `bookingUrl` | Lien de l'agenda iClosed | Emplacement provisoire affiché |
-| `videoUrl` | Lien Vimeo de la VSL (actuel : `https://vimeo.com/1254508540`) ou lien **direct** Bunny (`.m3u8` / `.mp4`) | `assets/video/vsl-salah.mp4` |
+| `videoUrl` | Lien Wistia de la VSL (actuel : `https://fast.wistia.com/embed/medias/ckz4nd4evc`), lien Vimeo ou lien **direct** Bunny (`.m3u8` / `.mp4`) | `assets/video/vsl-salah.mp4` |
 | `videoPoster` | Image avant lecture | `assets/img/vsl-poster.jpg` |
 | `thanksVideoUrl` | Vidéo sur la page merci (YouTube, Vimeo, Bunny, `.mp4`) | Pas de bloc vidéo |
 | `metaPixel` | Identifiant du pixel Meta | Pas de pixel |
@@ -67,7 +67,7 @@ Le dépôt est relié au projet Vercel **`pme`** (équipe Puissance AI) : chaque
 ## À faire avant le lancement
 
 - [ ] `bookingUrl` renseigné, et redirection iClosed après réservation vers `https://<domaine>/merci`
-- [ ] `videoUrl` : VSL finale hébergée sur Bunny
+- [x] `videoUrl` : VSL finale hébergée sur Wistia
 - [ ] `metaPixel` et `clarity` renseignés
 - [ ] Bandeau cookies (obligatoire CNIL) **avant** d'activer le pixel Meta et Clarity
 - [ ] `og:image` en URL absolue dans `index.html` une fois le domaine connu

@@ -70,6 +70,7 @@ button{font:inherit;cursor:pointer}
 /* Lecteur */
 .player{position:relative;margin-top:16px;aspect-ratio:16/9;border-radius:var(--r-inner);overflow:hidden;background:#E4E7EC url("assets/img/vsl-poster.jpg") center/cover no-repeat;isolation:isolate}
 .player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent;border:0}
+.player wistia-player{position:absolute;inset:0;width:100%;height:100%;display:block}
 .player.is-vimeo{background:#000}
 .player.has-sound video{object-fit:contain;background:#000}
 .ui{position:absolute;inset:0;border:0;padding:0;background:transparent;display:block;width:100%;color:#fff;-webkit-tap-highlight-color:transparent}
@@ -231,7 +232,8 @@ button{font:inherit;cursor:pointer}
 .footer p+p{margin-top:6px}
 .footer a{color:var(--muted)}
 
-/* Barre collante mobile */
+/* Bouton qui suit au défilement */
+#rdv .steps{scroll-margin-top:16px}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 -8px 24px rgba(23,27,32,.08);transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .sticky.on{transform:none}
 .sticky .btn{min-height:54px;font-size:17px}
@@ -260,8 +262,10 @@ button{font:inherit;cursor:pointer}
   .fund{padding:44px 40px}
   .final{padding:56px 40px}
   .section{padding:80px 0}
-  .sticky{display:none}
-  .footer{padding-bottom:48px}
+  /* Tablette et ordinateur : le bouton flotte au centre, sans bandeau */
+  .sticky{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding-bottom:24px;pointer-events:none}
+  .sticky .btn{max-width:420px;margin:0 auto;min-height:60px;font-size:18px}
+  .sticky.on .btn{pointer-events:auto}
 }
 /* ---------- Desktop : même empilement que le mobile, en colonne centrée ---------- */
 @media (min-width:1000px){
@@ -593,8 +597,9 @@ button{font:inherit;cursor:pointer}
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var saveData=navigator.connection && navigator.connection.saveData;
 
-  // Vidéo hébergée ailleurs si config.js le précise : lien Vimeo, ou lien direct Bunny (.m3u8 / .mp4)
+  // Vidéo hébergée ailleurs si config.js le précise : lien Wistia, lien Vimeo, ou lien direct Bunny (.m3u8 / .mp4)
   var VIDEO_URL=(CFG.videoUrl||"").trim(), POSTER=(CFG.videoPoster||"").trim();
+  var WISTIA=VIDEO_URL.match(/wistia\.(?:com|net)\/(?:embed\/)?(?:medias\/|iframe\/)?([a-z0-9]{10})\b/i);
   var VIMEO=VIDEO_URL.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
   if(POSTER){ v.poster=POSTER; player.style.backgroundImage='url("'+POSTER.replace(/"/g,'%22')+'")'; }
 
@@ -619,8 +624,42 @@ button{font:inherit;cursor:pointer}
   }
   function onPreviewPlaying(){ if(state==='idle'){state='preview';player.classList.add('is-preview');} }
 
-  var P; // lecteur : même interface pour la vidéo du dossier, Bunny ou Vimeo
-  if(VIMEO){
+  var P; // lecteur : même interface pour la vidéo du dossier, Bunny, Vimeo ou Wistia
+  if(WISTIA){
+    /* ----- Wistia ----- */
+    var wid=WISTIA[1], w=d.createElement('wistia-player'), wReady=false, wQueue=[];
+    function wcall(fn){ wReady ? fn() : wQueue.push(fn); }
+    function wPlay(){ var p=w.play(); if(p&&p.catch) p.catch(function(){}); }
+    w.setAttribute('media-id',wid);
+    w.setAttribute('aspect','1.7777777777777777');
+    w.setAttribute('muted','true');                       // aperçu sans le son
+    w.setAttribute('autoplay',(reduce||saveData)?'false':'true');
+    w.setAttribute('silent-autoplay','allow');
+    w.setAttribute('big-play-button','false');            // la page a son propre bouton
+    w.setAttribute('controls-visible-on-load','false');
+    w.setAttribute('end-video-behavior','default');
+    w.setAttribute('player-color','0068FF');               // bleu Puissance AI
+    w.addEventListener('api-ready',function(){
+      if(wReady) return; wReady=true;
+      setDur(w.duration);
+      wQueue.splice(0).forEach(function(fn){ fn(); });
+    });
+    w.addEventListener('play',onPreviewPlaying);
+    w.addEventListener('loaded-metadata',function(){ setDur(w.duration); });
+    w.addEventListener('second-change',function(){ if(w.duration) onProgress(w.currentTime/w.duration); });
+    w.addEventListener('ended',onEnded);
+    v.replaceWith(w);
+    ['https://fast.wistia.com/player.js','https://fast.wistia.com/embed/'+wid+'.js'].forEach(function(u,i){
+      var sc=d.createElement('script'); sc.src=u; sc.async=true; if(i) sc.type='module'; d.head.appendChild(sc);
+    });
+    P={
+      preview:function(){},
+      watch:function(fromStart){ wcall(function(){ if(fromStart) w.currentTime=0; w.muted=false; w.volume=1; wPlay(); }); },
+      replay:function(){ wcall(function(){ w.currentTime=0; wPlay(); }); },
+      restart:function(){ wcall(function(){ w.currentTime=0; wPlay(); }); },
+      end:function(){}
+    };
+  } else if(VIMEO){
     /* ----- Vimeo ----- */
     var auto=!(reduce||saveData);
     var fr=d.createElement('iframe');
@@ -704,7 +743,9 @@ button{font:inherit;cursor:pointer}
   }
   function goRdv(src){
     track('cta_click',{cta_location:src});
-    d.getElementById('rdv').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    // Sur mobile, le bouton qui suit amène droit sur l'agenda (le texte du rendez-vous est au-dessus)
+    var cible = src==='sticky' && window.innerWidth<1000 ? d.querySelector('#rdv .steps') : d.getElementById('rdv');
+    cible.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
   }
 
   ui.addEventListener('click',function(){ watch('player'); });
@@ -717,17 +758,19 @@ button{font:inherit;cursor:pointer}
     a.addEventListener('click',function(e){ e.preventDefault(); goRdv(a.dataset.cta||'lien'); });
   });
 
-  /* ---------- Barre collante (mobile) ---------- */
-  var sticky=d.getElementById('sticky'), sBtn=d.getElementById('sticky-btn'), heroVisible=true, rdvVisible=false;
+  /* ---------- Bouton qui suit au défilement (mobile et ordinateur) ----------
+     Visible dès que le gros bouton sort de l'écran. Il s'efface seulement devant l'agenda,
+     pour ne pas cacher les créneaux ni le bouton de validation d'iClosed. */
+  var sticky=d.getElementById('sticky'), sBtn=d.getElementById('sticky-btn'), heroVisible=true, agendaVisible=false, sNext=false;
   function updSticky(){
-    var on=!heroVisible && !rdvVisible;
+    var on=!heroVisible && !agendaVisible;
     sticky.classList.toggle('on',on); sticky.setAttribute('aria-hidden',on?'false':'true'); sBtn.tabIndex=on?0:-1;
-    if(state==='sound'){ sBtn.innerHTML='<svg aria-hidden="true"><use href="#cal"/></svg><span>Réserver mon échange gratuit</span>'; }
+    if(state==='sound' && !sNext){ sNext=true; sBtn.innerHTML='<svg aria-hidden="true"><use href="#cal"/></svg><span>Réserver mon diagnostic IA offert</span>'; }
   }
   sBtn.addEventListener('click',function(){ state==='sound' ? goRdv('sticky') : watch('sticky'); });
   if('IntersectionObserver' in window){
-    new IntersectionObserver(function(en){ heroVisible=en[0].isIntersecting; updSticky(); }).observe(heroBtn);
-    new IntersectionObserver(function(en){ rdvVisible=en[0].isIntersecting; updSticky(); },{threshold:.15}).observe(d.getElementById('rdv'));
+    new IntersectionObserver(function(en){ heroVisible=en[en.length-1].isIntersecting; updSticky(); }).observe(heroBtn);
+    new IntersectionObserver(function(en){ agendaVisible=en[en.length-1].isIntersecting; updSticky(); },{rootMargin:'0px 0px -25% 0px'}).observe(d.getElementById('booking'));
     // Apparitions au défilement
     var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -6% 0px'});
     d.querySelectorAll('.rise').forEach(function(el,i){ el.style.transitionDelay=((i%4)*70)+'ms'; io.observe(el); });

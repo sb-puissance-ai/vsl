@@ -11,9 +11,10 @@ window.PUISSANCE_CONFIG = {
   // Lien de l'agenda iClosed (page de réservation). Vide = emplacement provisoire affiché.
   bookingUrl: "",
 
-  // VSL : lien Vimeo (ex. "https://vimeo.com/1254508540") ou lien DIRECT Bunny (.m3u8 ou .mp4).
+  // VSL : lien Wistia (ex. "https://fast.wistia.com/embed/medias/ckz4nd4evc"), lien Vimeo
+  // ou lien DIRECT Bunny (.m3u8 ou .mp4).
   // Vide = la vidéo du dossier assets/video/vsl-salah.mp4.
-  videoUrl: "https://vimeo.com/1254508540",
+  videoUrl: "https://fast.wistia.com/embed/medias/ckz4nd4evc",
 
   // Image affichée avant la lecture de la VSL. Vide = assets/img/vsl-poster.jpg.
   videoPoster: "",
@@ -26,6 +27,6 @@ window.PUISSANCE_CONFIG = {
   metaPixel: "",
 
   // Identifiant du projet Microsoft Clarity (ex. "abcd1234ef").
-  clarity: ""
+  clarity: "zso6ww2j3z"
 
 };
